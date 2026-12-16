@@ -318,7 +318,7 @@ function envoyer(e){
   fetch('/api/resultat-drivers', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ prenom: f.prenom.value.trim(), email: email, reponses: reponses, delai: Date.now() - formAffiche })
+    body: JSON.stringify({ prenom: f.prenom.value.trim(), email: email, reponses: reponses, delai: Date.now() - formAffiche, canal: (window.canalArrivee || {}).canal, campagne: (window.canalArrivee || {}).campagne })
   })
   .then(function(rep){
     if (!rep.ok) throw new Error('HTTP ' + rep.status);

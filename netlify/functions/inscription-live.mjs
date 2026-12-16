@@ -14,6 +14,7 @@
 import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import process from "node:process";
+import { enregistreCanal } from "../lib/canal.mjs";
 
 const MODELE_PAR_DEFAUT = 25; // « Live 22 octobre 2026 - confirmation d'inscription »
 const LISTE_LIVE = 3;
@@ -73,6 +74,11 @@ export default async (req) => {
     }),
   });
   if (!contact.ok) console.error("Contact Brevo refusé", contact.status, await contact.text());
+  // Canal : champs cachés Tally « utm_source » et « utm_campaign », s'ils existent dans le formulaire.
+  if (contact.status === 201) {
+    const cache = (nom) => valeurTexte(champs.find((c) => c.label === nom));
+    await enregistreCanal(entetes, email, cache("utm_source"), cache("utm_campaign"));
+  }
 
   const envoi = await fetch(`${BREVO}/smtp/email`, {
     method: "POST",

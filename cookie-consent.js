@@ -7,6 +7,49 @@
 (function () {
   var GA_ID = 'G-6LL5YFC43R';
 
+  // ---- Canal d'arrivee -------------------------------------------
+  // D'ou vient la visite : marqueurs du lien (utm_source, utm_campaign, utm_content), sinon site
+  // d'origine. Rien n'est stocke sur l'appareil : le canal suit de page en page par le lien
+  // clique (parametres via et viac, retires aussitot de l'adresse). Il n'est envoye qu'avec une
+  // inscription : fonctions Netlify resultat-quiz, resultat-drivers et canal-arrivee.
+  var SITES = [['youtube', /(^|\.)(youtube\.com|youtu\.be)$|youtube/], ['linkedin', /(^|\.)(linkedin\.com|lnkd\.in)$|linkedin/],
+    ['instagram', /instagram/], ['tiktok', /tiktok/], ['facebook', /facebook/], ['whatsapp', /whatsapp|^wa\.me$/],
+    ['google', /(^|\.)google\.|googlequicksearchbox/], ['bing', /(^|\.)bing\.com$/], ['chatgpt', /(^|\.)(chatgpt|openai)\.com$/]];
+
+  function lireCanal() {
+    var p = new URLSearchParams(location.search);
+    var canal = p.get('utm_source') || p.get('via') || '';
+    var campagne = [p.get('utm_campaign'), p.get('utm_content')].filter(Boolean).join(' / ') || p.get('viac') || '';
+    if (!canal && document.referrer) {
+      var hote = document.referrer.replace(/^[a-z-]+:\/\//, '').split(/[\/:?]/)[0].toLowerCase();
+      if (hote && hote.replace(/^www\./, '') !== location.hostname.replace(/^www\./, '')) {
+        canal = hote.replace(/^www\./, '');
+        for (var i = 0; i < SITES.length; i++) if (SITES[i][1].test(hote)) { canal = SITES[i][0]; break; }
+      }
+    }
+    if (p.has('via') || p.has('viac')) {
+      p.delete('via'); p.delete('viac');
+      history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
+    }
+    return { canal: canal, campagne: campagne };
+  }
+
+  function transmettreCanal(e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (!a || !window.canalArrivee.canal || a.origin !== location.origin || a.pathname === location.pathname) return;
+    var u = new URL(a.href);
+    u.searchParams.set('via', window.canalArrivee.canal);
+    if (window.canalArrivee.campagne) u.searchParams.set('viac', window.canalArrivee.campagne);
+    a.href = u.href;
+  }
+
+  window.canalArrivee = { canal: '', campagne: '' };
+  try {
+    window.canalArrivee = lireCanal();
+    document.addEventListener('click', transmettreCanal, true);
+    document.addEventListener('auxclick', transmettreCanal, true);
+  } catch (err) { /* navigateur ancien : le canal reste inconnu */ }
+
   // Injecte le HTML du bandeau
   function injecterBandeau() {
     var div = document.createElement('div');
@@ -79,11 +122,24 @@
     // Inscription : on attend l'apparition du panneau de succes de Brevo.
     // Ecouter la soumission compterait aussi les envois rejetes.
     var succes = document.getElementById('success-message');
+    // L'adresse est retenue pendant la saisie : Brevo peut vider le formulaire apres l'envoi.
+    var champ = document.getElementById('EMAIL'), formulaire = document.getElementById('sib-form'), adresse = '';
+    function retenir() { if (champ && champ.value) adresse = champ.value.trim(); }
+    if (champ) { champ.addEventListener('input', retenir); champ.addEventListener('change', retenir); }
+    if (formulaire) formulaire.addEventListener('submit', retenir, true);
     if (succes && window.MutationObserver) {
       new MutationObserver(function () {
         if (succes.getAttribute('data-compte')) return;
         if (getComputedStyle(succes).display === 'none') return;
         succes.setAttribute('data-compte', '1');
+        retenir();
+        if (adresse && window.fetch) {
+          fetch('/api/canal-arrivee', {
+            method: 'POST', keepalive: true,
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ email: adresse, canal: window.canalArrivee.canal, campagne: window.canalArrivee.campagne })
+          }).catch(function () {});
+        }
         if (window.gtag) {
           gtag('event', 'inscription_newsletter', { page: location.pathname });
         }

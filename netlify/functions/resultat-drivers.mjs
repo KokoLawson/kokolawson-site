@@ -11,6 +11,7 @@
 // les garder identiques. Texte source validé : Projets/Lead magnet drivers/mini-test-drivers.md.
 
 import process from "node:process";
+import { enregistreCanal } from "../lib/canal.mjs";
 
 const LISTE_LIVE = 3;
 const LISTE_NEWSLETTER = 4;
@@ -150,6 +151,8 @@ export default async (req) => {
     }),
   });
   if (!contact.ok) console.error("Contact Brevo refusé", contact.status, await contact.text());
+  // 201 = contact créé, 204 = contact déjà connu : on garde alors son premier canal.
+  if (contact.status === 201) await enregistreCanal(entetes, email, donnees.canal, donnees.campagne);
 
   const html = mail({ prenom, ...resultat });
   const envoi = await fetch(`${BREVO}/smtp/email`, {

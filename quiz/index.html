@@ -269,7 +269,9 @@ function envoyer(e){
       prenom: f.prenom.value.trim(),
       email: email,
       coches: cochees(),
-      delai: Date.now() - formAffiche
+      delai: Date.now() - formAffiche,
+      canal: (window.canalArrivee || {}).canal,
+      campagne: (window.canalArrivee || {}).campagne
     })
   })
   .then(function(rep){
