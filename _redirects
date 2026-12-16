@@ -1,0 +1,8 @@
+# Liens courts pour la chaine YouTube : ils ouvrent la page et signalent le canal a Brevo.
+# 302 (temporaire) pour pouvoir changer la destination sans modifier les liens deja publies.
+/yt-test         /drivers/?utm_source=youtube&utm_campaign=drivers-chaine               302
+/yt-quiz         /quiz/?utm_source=youtube&utm_campaign=quiz-chaine                     302
+/yt-live         /live/?utm_source=youtube&utm_campaign=live-chaine                     302
+/yt-seance       /seance-decouverte/?utm_source=youtube&utm_campaign=seance-chaine      302
+/yt-newsletter   /newsletter/?utm_source=youtube&utm_campaign=newsletter-chaine         302
+/yt-temoignages  /temoignages/?utm_source=youtube&utm_campaign=temoignages-chaine       302
