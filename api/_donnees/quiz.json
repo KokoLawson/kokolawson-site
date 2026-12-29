@@ -1,0 +1,102 @@
+{
+  "situations": [
+    "En réunion, je prépare deux fois plus que les autres, et j'interviens deux fois moins.",
+    "Il m'est arrivé de voir mon idée reformulée par quelqu'un d'autre… et applaudie.",
+    "Je relis mes emails importants plus de trois fois avant d'envoyer.",
+    "Je me dis souvent : « je le dirai si on me le demande ».",
+    "J'ai déjà renoncé à demander une augmentation ou une promotion que je méritais.",
+    "On m'a déjà dit « tu manques de leadership » ou « tu dois gagner en impact ».",
+    "Je rumine mes interventions des heures (ou des jours) après.",
+    "Je me sens plus légitime à valoriser le travail des autres que le mien.",
+    "À la maison je rayonne ; au bureau je me contiens.",
+    "J'attends d'être sûr·e à 100 % avant de parler, donc souvent, je ne parle pas.",
+    "Quand on me félicite, je pense « ils surestiment » ou « c'était facile ».",
+    "Je rentre parfois épuisé·e, pas par le travail, par l'énergie passée à me contenir."
+  ],
+  "profils": [
+    {
+      "max": 3,
+      "nom": "Vigie ponctuelle",
+      "texte": "Ton invisibilité est situationnelle : elle se déclenche dans des contextes précis, pas en permanence. Ailleurs, tu sais déjà prendre ta place. Le travail consiste à repérer où et quand le mécanisme s'active, pour reprendre la main à ces moments-là.",
+      "quickWin": {
+        "titre": "Repère ton déclencheur",
+        "texte": "Cette semaine, après chaque réunion, note dans un carnet : à quel moment tu n'as rien dit, devant qui, et ce que tu aurais voulu dire. En quelques jours, un schéma apparaît : une personne, un type de réunion, un sujet. C'est là que tout se joue."
+      },
+      "astuces": [
+        {
+          "titre": "Prépare une phrase, pas une présentation.",
+          "texte": "Avant la réunion qui te déclenche, écris la phrase que tu veux dire. Une seule. Et dis-la dans les dix premières minutes : plus tu attends, plus elle pèse."
+        },
+        {
+          "titre": "Parle une fois en premier.",
+          "texte": "Ouvrir la discussion, même par une question, installe ta présence pour toute la suite de la réunion."
+        },
+        {
+          "titre": "Remplace « je pense que peut-être » par « je propose ».",
+          "texte": "Les précautions oratoires diluent une idée solide. Garde le fond, enlève les excuses."
+        }
+      ],
+      "questions": [
+        "Dans quelles situations est-ce que je prends ma place sans même y penser ? Qu'est-ce qui est différent là-bas ?",
+        "Qu'est-ce que je me raconte, juste avant de me taire ?",
+        "La prochaine fois, si je prenais la parole, quel serait le pire qui puisse arriver ? Et le meilleur ?"
+      ]
+    },
+    {
+      "max": 7,
+      "nom": "Expert·e en retrait",
+      "texte": "Le mécanisme est installé : tu compenses par l'excellence ce que tu n'oses pas encore occuper en présence. Tu prépares, tu vérifies, tu livres un travail impeccable, et tu laisses ce travail parler pour toi. Le problème, c'est qu'il parle rarement assez fort.",
+      "quickWin": {
+        "titre": "Dis « j'ai » au lieu de « on a »",
+        "texte": "Cette semaine, une fois, en réunion ou dans un mail, attribue-toi ce que tu as fait : « j'ai analysé », « j'ai proposé », « j'ai résolu ». Une seule fois suffit. Puis observe ce qui se passe, chez les autres et en toi."
+      },
+      "astuces": [
+        {
+          "titre": "Tiens ton journal des réussites.",
+          "texte": "Chaque vendredi, trois lignes : ce que tu as fait, ce que ça a permis, qui l'a vu. Dans trois mois, tu sauras parler de toi sans improviser."
+        },
+        {
+          "titre": "Fixe une limite à ta préparation.",
+          "texte": "Décide à l'avance du temps que tu y consacres. Au-delà, tu ne prépares plus : tu te protèges."
+        },
+        {
+          "titre": "Partage tes résultats avant qu'on te les demande.",
+          "texte": "Quand un dossier aboutit, deux lignes à ton N+1 suffisent : ce qui est fait, et ce que ça change."
+        }
+      ],
+      "questions": [
+        "Qu'est-ce que je crois devoir prouver avant d'avoir le droit de prendre la parole ?",
+        "Qui, autour de moi, connaît vraiment la valeur de mon travail ? Et qui devrait la connaître ?",
+        "Si mon travail ne parlait plus pour moi, qu'est-ce que j'aurais envie de dire ?"
+      ]
+    },
+    {
+      "max": 12,
+      "nom": "Invisibilité structurelle",
+      "texte": "Tu fonctionnes probablement en sur-adaptation permanente : tu observes, tu ajustes, tu te contiens, presque tout le temps. Ça coûte de l'énergie, souvent plus que le travail lui-même. Ce n'est pas un trait de personnalité, c'est une posture apprise. Et ce qui s'apprend peut se désapprendre.",
+      "quickWin": {
+        "titre": "Mesure ton énergie, pas tes tâches",
+        "texte": "Cinq soirs de suite, en rentrant, note de 1 à 10 ton niveau d'énergie, et le moment de la journée où tu t'es le plus retenu·e. Ce n'est pas une tâche de plus : c'est la carte de ce qui t'épuise vraiment."
+      },
+      "astuces": [
+        {
+          "titre": "Choisis un seul espace pour commencer.",
+          "texte": "Une réunion, un groupe, une personne où tu t'autorises à être la même personne qu'à la maison. Un seul, pas tout à la fois."
+        },
+        {
+          "titre": "Nomme l'émotion avant de la ranger.",
+          "texte": "Quand quelque chose monte, dis-le-toi : « je suis agacé·e », « je doute ». Nommer une émotion suffit souvent à la faire redescendre."
+        },
+        {
+          "titre": "Garde un sas entre le bureau et la maison.",
+          "texte": "Cinq minutes dans la voiture, le métro ou devant ta porte pour déposer la journée avant de retrouver les tiens."
+        }
+      ],
+      "questions": [
+        "À quel moment de ma vie ai-je appris qu'il valait mieux me contenir ? Est-ce encore vrai aujourd'hui ?",
+        "Qui suis-je quand je ne m'adapte pas ? Où cette version de moi existe-t-elle déjà ?",
+        "De quoi aurais-je besoin pour être un peu plus moi au travail, dès la semaine prochaine ?"
+      ]
+    }
+  ]
+}

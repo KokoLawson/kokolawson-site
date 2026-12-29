@@ -1,0 +1,109 @@
+{
+  "affirmations": [
+    [
+      "parfait",
+      "Je relis plusieurs fois un document, même quand le délai est court."
+    ],
+    [
+      "plaisir",
+      "J'accepte une demande alors que mon agenda est déjà plein."
+    ],
+    [
+      "fort",
+      "Je préfère gérer seul·e une situation difficile plutôt que demander de l'aide."
+    ],
+    [
+      "parfait",
+      "Il m'arrive de retarder un rendu parce que je vérifie encore."
+    ],
+    [
+      "plaisir",
+      "En réunion, j'hésite à contredire une idée, de peur de froisser."
+    ],
+    [
+      "fort",
+      "J'accepte une charge de travail lourde sans signaler que c'est trop."
+    ],
+    [
+      "parfait",
+      "Une petite erreur peut occuper mon esprit toute la soirée."
+    ],
+    [
+      "plaisir",
+      "Je me sens responsable de l'humeur des personnes autour de moi."
+    ],
+    [
+      "fort",
+      "Au travail, montrer que quelque chose me touche me semble être un signe de faiblesse."
+    ],
+    [
+      "parfait",
+      "Je vis un retour sur mon travail comme un jugement sur moi."
+    ],
+    [
+      "plaisir",
+      "Après un échange tendu, je me demande pendant des heures si l'autre m'en veut."
+    ],
+    [
+      "fort",
+      "Je continue à travailler même quand je suis épuisé·e ou malade."
+    ]
+  ],
+  "drivers": {
+    "parfait": {
+      "emoji": "🎯",
+      "nom": "Sois parfait·e",
+      "message": "« Tu dois faire mieux. Une erreur prouve que tu n'es pas à la hauteur. »",
+      "cachee": "« Est-ce qu'on m'aimera encore si je fais une erreur ? »",
+      "force": "Un travail précis, fiable, soigné. Une vraie exigence de qualité.",
+      "trop": "Au bureau, tu vérifies encore quand il faudrait livrer, tu as du mal à déléguer et tu vis chaque retour comme un jugement. À la maison, rien n'est jamais vraiment terminé, donc tu ne te reposes jamais vraiment.",
+      "reperer": "Tes phrases se remplissent de précisions, de nuances et de parenthèses, pour être sûr·e d'être exact·e.",
+      "permission": "« J'ai le droit d'être suffisamment bien, et de me tromper sans perdre ma valeur. »",
+      "quickWin": "Pour tes mails non critiques, une seule relecture, puis envoi. En fin de semaine, compte combien d'erreurs on t'a signalées.",
+      "pistes": [
+        "Avant une tâche, décide ce que veut dire « suffisamment bien » pour elle, et arrête-toi là.",
+        "Quand une erreur arrive, traite-la comme une information : qu'est-ce qu'elle t'apprend pour la prochaine fois ?"
+      ],
+      "question": "« Qu'est-ce que je crains qu'il arrive si je ne suis pas parfait·e ? »"
+    },
+    "fort": {
+      "emoji": "🪨",
+      "nom": "Sois fort·e",
+      "message": "« Ne laisse pas les autres te voir faible. »",
+      "cachee": "« Que se passe-t-il si j'ai besoin des autres ? »",
+      "force": "Le calme sous pression, l'endurance, le sang-froid en pleine crise.",
+      "trop": "Au bureau, tu acceptes des charges très lourdes sans le dire, tu ne demandes pas d'aide et tu continues malgré la fatigue, jusqu'à l'épuisement. À la maison, ce que tu as retenu toute la journée peut déborder sur tes proches.",
+      "reperer": "Tu racontes ce qui est difficile sans dire ce que tu ressens. Tu parles des faits, rarement de toi.",
+      "permission": "« J'ai le droit d'avoir des besoins, de les dire et de demander de l'aide. »",
+      "quickWin": "Une fois dans la semaine, demande un coup de main : « Peux-tu prendre X ? J'ai besoin de me concentrer sur Y. »",
+      "pistes": [
+        "Une fois par jour, dis ce que tu ressens en commençant par « je » : « je suis fatigué·e », « ça m'a agacé·e ».",
+        "Avant de rentrer chez toi, prends 5 minutes pour noter ce que tu as retenu dans la journée."
+      ],
+      "question": "« Qu'est-ce que je crains qu'on pense de moi si je montre que c'est difficile ? »"
+    },
+    "plaisir": {
+      "emoji": "🤝",
+      "nom": "Fais plaisir",
+      "message": "« Tu as de la valeur quand tu prends soin des autres et qu'ils sont contents de toi. »",
+      "cachee": "« Est-ce que j'existe encore si je te déçois ? »",
+      "force": "L'empathie, le tact, le sens du collectif. Une personne sur qui l'équipe s'appuie.",
+      "trop": "Au bureau, tu dis oui à tout, tu évites de contredire, tu prends les critiques personnellement et tu te sens responsable de l'humeur des autres. À la maison, tu passes en dernier, et le ressentiment s'accumule en silence.",
+      "reperer": "Tu cherches l'approbation dans le regard de l'autre, et tes phrases montent en fin de ligne, comme pour demander une validation.",
+      "permission": "« J'ai le droit de me prendre en compte et de dire non. »",
+      "quickWin": "À la prochaine demande non urgente, ne dis pas oui tout de suite : « Je regarde mon planning et je te reviens demain. » Puis décide à froid.",
+      "pistes": [
+        "Avant une réunion, écris ton avis en une phrase, pour le garder même si la discussion tourne.",
+        "Après un échange tendu, sépare deux choses : ce que l'autre ressent lui appartient, ce que tu as dit t'appartient."
+      ],
+      "question": "« Si je disais non, qu'est-ce que je crains de perdre ? »"
+    }
+  },
+  "discrets": {
+    "emoji": "🌿",
+    "nom": "Tes drivers restent discrets",
+    "texte": "Aucun des trois drivers ne pilote tes journées. Tu t'en sers plutôt comme de ressources : rigueur, endurance, attention aux autres.",
+    "observer": "Les drivers se voient surtout sous stress. Lors de ta prochaine semaine chargée, regarde lequel des trois se réveille.",
+    "question": "« Quand je suis sous pression, est-ce que je deviens plus exigeant·e, plus fermé·e ou plus conciliant·e ? »"
+  }
+}

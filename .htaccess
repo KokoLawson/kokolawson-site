@@ -1,0 +1,50 @@
+# Règles du site sur l'hébergement OVH (Apache). Netlify ignore ce fichier et utilise _redirects :
+# tant que les deux hébergeurs coexistent, un lien court se change aux deux endroits.
+
+AddDefaultCharset UTF-8
+AddType text/javascript .js
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+
+RewriteEngine On
+
+# Laisse passer la vérification du certificat HTTPS.
+RewriteRule ^\.well-known/ - [L]
+
+# Fichiers techniques : introuvables pour un visiteur.
+RewriteRule ^(netlify|outils-ovh|\.git|\.claude)(/|$) - [R=404,L]
+RewriteRule ^(_redirects|\.gitignore|\.ovhconfig)$ - [R=404,L]
+RewriteRule ^api/_ - [R=404,L]
+
+# Une seule adresse : https://kokolawson.com (l'adresse provisoire d'OVH n'est pas concernée).
+RewriteCond %{HTTP_HOST} ^www\.kokolawson\.com$ [NC]
+RewriteRule ^ https://kokolawson.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^kokolawson\.com$ [NC]
+RewriteCond %{SERVER_PORT} ^80$
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^ https://kokolawson.com%{REQUEST_URI} [R=301,L]
+
+# Fonctions : mêmes adresses que sur Netlify, donc rien à changer dans Tally ni dans les pages.
+RewriteRule ^api/(canal-arrivee|inscription-cercle|inscription-live|resultat-drivers|resultat-quiz)/?$ api/$1.php [L]
+
+# Liens courts YouTube. 302 (temporaire) pour pouvoir changer la destination.
+RewriteRule ^yt-test/?$ /drivers/?utm_source=youtube&utm_campaign=drivers-chaine [R=302,L]
+RewriteRule ^yt-quiz/?$ /quiz/?utm_source=youtube&utm_campaign=quiz-chaine [R=302,L]
+RewriteRule ^yt-live/?$ /live/?utm_source=youtube&utm_campaign=live-chaine [R=302,L]
+RewriteRule ^yt-seance/?$ /seance-decouverte/?utm_source=youtube&utm_campaign=seance-chaine [R=302,L]
+RewriteRule ^yt-newsletter/?$ /newsletter/?utm_source=youtube&utm_campaign=newsletter-chaine [R=302,L]
+RewriteRule ^yt-temoignages/?$ /temoignages/?utm_source=youtube&utm_campaign=temoignages-chaine [R=302,L]
+
+# /merci fonctionne sans « .html », comme sur Netlify.
+RewriteRule ^merci/?$ merci.html [L]
+
+<IfModule mod_headers.c>
+  Header set Strict-Transport-Security "max-age=31536000"
+  # Pages, styles et scripts revérifiés à chaque visite : une mise à jour se voit tout de suite.
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|jpeg|png|webp|svg)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>
