@@ -4,7 +4,8 @@
 //   2. ajoute ou met à jour le contact dans Brevo (liste 3 « Communauté Koko »,
 //      plus la liste 4 « Newsletter Koko » si le consentement est « Oui ») ;
 //   3. envoie le mail de confirmation à partir du modèle Brevo.
-// Le contenu du mail (date, lien Meet, texte) se modifie dans Brevo, sans redéployer le site.
+// Le texte et le lien Meet se modifient dans Brevo, sans redéployer le site.
+// La date du live est calculée ici (voir ../lib/prochain-live.mjs) et transmise au modèle.
 //
 // Variables d'environnement à régler dans Netlify (Site configuration > Environment variables) :
 //   BREVO_API_KEY          clé API Brevo
@@ -15,8 +16,9 @@ import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import process from "node:process";
 import { enregistreCanal } from "../lib/canal.mjs";
+import { parametresLive } from "../lib/prochain-live.mjs";
 
-const MODELE_PAR_DEFAUT = 25; // « Live 22 octobre 2026 - confirmation d'inscription »
+const MODELE_PAR_DEFAUT = 25; // « Live mensuel - confirmation d'inscription »
 const LISTE_LIVE = 3;
 const LISTE_NEWSLETTER = 4;
 const BREVO = "https://api.brevo.com/v3";
@@ -86,7 +88,7 @@ export default async (req) => {
     body: JSON.stringify({
       templateId: Number(process.env.BREVO_TEMPLATE_ID) || MODELE_PAR_DEFAUT,
       to: [prenom ? { email, name: prenom } : { email }],
-      params: { PRENOM: prenom },
+      params: { PRENOM: prenom, ...parametresLive() },
     }),
   });
   if (!envoi.ok) {
