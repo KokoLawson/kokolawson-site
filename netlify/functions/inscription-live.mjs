@@ -1,8 +1,11 @@
 // Relais Tally -> Brevo pour les inscriptions au live mensuel.
 // Tally appelle cette fonction à chaque inscription (webhook). Elle :
 //   1. vérifie la signature Tally, pour que personne d'autre ne puisse déclencher d'envoi ;
-//   2. ajoute ou met à jour le contact dans Brevo (liste 3 « Communauté Koko »,
-//      plus la liste 4 « Newsletter Koko » si le consentement est « Oui ») ;
+//   2. ajoute ou met à jour le contact dans Brevo selon sa réponse au consentement :
+//      « Oui » : listes 3 « Communauté Koko » et 4 « Newsletter Koko » ;
+//      « Non » : liste 11, sans newsletter ni invitation, et liste 12 pour recevoir les rappels
+//      et le replay du live auquel la personne est inscrite ;
+//      question absente du formulaire : liste 3, sauf si la personne avait déjà répondu « Non » ;
 //   3. envoie le mail de confirmation à partir du modèle Brevo.
 // Le texte et le lien Meet se modifient dans Brevo, sans redéployer le site.
 // La date du live est calculée ici (voir ../lib/prochain-live.mjs) et transmise au modèle.
@@ -16,11 +19,16 @@ import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import process from "node:process";
 import { enregistreCanal } from "../lib/canal.mjs";
-import { parametresLive } from "../lib/prochain-live.mjs";
+import { parametresLive, prochainLive } from "../lib/prochain-live.mjs";
 
 const MODELE_PAR_DEFAUT = 25; // « Live mensuel - confirmation d'inscription »
 const LISTE_LIVE = 3;
 const LISTE_NEWSLETTER = 4;
+const LISTE_NON = 11; // « Live - Non a la newsletter »
+const LISTE_NON_INSCRITS = 12; // parmi elles, inscrites au live du mois
+// Plus tôt, la liste 12 sert encore au replay du live précédent : elle est complétée
+// au moment de programmer les rappels (Modeles lives/automatisation/rappels.py inscrits).
+const JOURS_AVANT_LIVE = 21;
 const BREVO = "https://api.brevo.com/v3";
 
 export const config = { path: "/api/inscription-live" };
@@ -54,7 +62,8 @@ export default async (req) => {
   ].map(valeurTexte).find((v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
   const prenom = valeurTexte(champs.find((c) => /pr[ée]nom/i.test(c.label || "")));
   const consentement = choixRetenus(champs.find((c) => /consentement/i.test(c.label || "")));
-  const newsletter = consentement.some((t) => /^oui/i.test(t));
+  const oui = consentement.some((t) => /^oui/i.test(t));
+  const non = !oui && consentement.some((t) => /^non/i.test(t));
 
   // 200 et non 400 : une adresse mal saisie ne doit pas faire réessayer Tally en boucle.
   if (!email) {
@@ -64,6 +73,8 @@ export default async (req) => {
 
   const entetes = { "api-key": cleBrevo, "content-type": "application/json", accept: "application/json" };
 
+  const { ajouter, retirer } = await listesSelonReponse(entetes, email, oui, non);
+
   // Le contact : un échec ici n'empêche pas l'envoi du mail, la réponse reste dans Tally.
   const contact = await fetch(`${BREVO}/contacts`, {
     method: "POST",
@@ -71,11 +82,20 @@ export default async (req) => {
     body: JSON.stringify({
       email,
       attributes: prenom ? { PRENOM: prenom } : {},
-      listIds: newsletter ? [LISTE_LIVE, LISTE_NEWSLETTER] : [LISTE_LIVE],
+      listIds: ajouter,
       updateEnabled: true,
     }),
   });
   if (!contact.ok) console.error("Contact Brevo refusé", contact.status, await contact.text());
+  // Brevo ne retire d'une liste que par une mise à jour ; inutile pour un contact qui vient d'être créé.
+  if (contact.ok && contact.status !== 201 && retirer.length) {
+    const retrait = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, {
+      method: "PUT",
+      headers: entetes,
+      body: JSON.stringify({ unlinkListIds: retirer }),
+    });
+    if (!retrait.ok) console.error("Retrait de liste refusé", retrait.status, await retrait.text());
+  }
   // Canal : champs cachés Tally « utm_source » et « utm_campaign », s'ils existent dans le formulaire.
   if (contact.status === 201) {
     const cache = (nom) => valeurTexte(champs.find((c) => c.label === nom));
@@ -99,6 +119,24 @@ export default async (req) => {
 
   return new Response("OK", { status: 200 });
 };
+
+// La dernière réponse donnée l'emporte. Sans question posée, un « Non » précédent est conservé.
+async function listesSelonReponse(entetes, email, oui, non) {
+  const live = prochainLive();
+  const proche = live && live.debut - Date.now() <= JOURS_AVANT_LIVE * 86400000;
+  const listesNon = proche ? [LISTE_NON, LISTE_NON_INSCRITS] : [LISTE_NON];
+  if (oui) return { ajouter: [LISTE_LIVE, LISTE_NEWSLETTER], retirer: [LISTE_NON, LISTE_NON_INSCRITS] };
+  if (non) return { ajouter: listesNon, retirer: [LISTE_LIVE, LISTE_NEWSLETTER] };
+  try {
+    const connu = await fetch(`${BREVO}/contacts/${encodeURIComponent(email)}`, { headers: entetes });
+    if (connu.ok && (await connu.json()).listIds?.includes(LISTE_NON)) {
+      return { ajouter: listesNon, retirer: [] };
+    }
+  } catch (erreur) {
+    console.error("Lecture du contact impossible", erreur);
+  }
+  return { ajouter: [LISTE_LIVE], retirer: [] };
+}
 
 function signatureValide(corps, signature, secret) {
   if (!signature) return false;
