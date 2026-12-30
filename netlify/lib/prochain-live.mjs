@@ -4,7 +4,9 @@
 // Un live annulé ou déplacé se note ici, par mois :
 //   "2027-08": null           pas de live ce mois-là, le mail annonce le suivant
 //   "2027-05": "2027-05-27"   live déplacé, même horaire
-export const EXCEPTIONS = {};
+export const EXCEPTIONS = {
+  "2027-08": null, // pas de live en août 2027
+};
 
 const DEBUT = [19, 30];
 const FIN = [21, 0];
