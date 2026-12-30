@@ -6,7 +6,8 @@
 //      « Non » : liste 11, sans newsletter ni invitation, et liste 12 pour recevoir les rappels
 //      et le replay du live auquel la personne est inscrite ;
 //      question absente du formulaire : liste 3, sauf si la personne avait déjà répondu « Non » ;
-//   3. envoie le mail de confirmation à partir du modèle Brevo.
+//   3. envoie le mail de confirmation à partir du modèle Brevo ;
+//   4. envoie une copie à contact@kokolawson.com, avec la question posée pour le live.
 // Le texte et le lien Meet se modifient dans Brevo, sans redéployer le site.
 // La date du live est calculée ici (voir ../lib/prochain-live.mjs) et transmise au modèle.
 //
@@ -30,6 +31,7 @@ const LISTE_NON_INSCRITS = 12; // parmi elles, inscrites au live du mois
 // au moment de programmer les rappels (Modeles lives/automatisation/rappels.py inscrits).
 const JOURS_AVANT_LIVE = 21;
 const BREVO = "https://api.brevo.com/v3";
+const KOKO = { email: "contact@kokolawson.com", name: "Koko" };
 
 export const config = { path: "/api/inscription-live" };
 
@@ -64,6 +66,10 @@ export default async (req) => {
   const consentement = choixRetenus(champs.find((c) => /consentement/i.test(c.label || "")));
   const oui = consentement.some((t) => /^oui/i.test(t));
   const non = !oui && consentement.some((t) => /^non/i.test(t));
+
+  const experience = choixRetenus(champs.find((c) => /exp[ée]rience/i.test(c.label || ""))).join(", ");
+  // La question pour le live est le seul champ « texte long » des deux formulaires.
+  const question = valeurTexte(champs.find((c) => c.type === "TEXTAREA"));
 
   // 200 et non 400 : une adresse mal saisie ne doit pas faire réessayer Tally en boucle.
   if (!email) {
@@ -117,6 +123,25 @@ export default async (req) => {
     return new Response("Envoi refusé", { status: 502 });
   }
 
+  // La copie : un échec ici ne compte pas, la personne a reçu sa confirmation.
+  try {
+    const copie = await fetch(`${BREVO}/smtp/email`, {
+      method: "POST",
+      headers: entetes,
+      body: JSON.stringify({
+        sender: KOKO,
+        to: [KOKO],
+        replyTo: prenom ? { email, name: prenom } : { email },
+        subject: `Live : inscription de ${prenom || email} · ${question ? "avec une question" : "sans question"}`,
+        htmlContent: copieHtml({ prenom, email, experience, question, consentement: consentement.join(", ") }),
+        tags: ["live-copie"],
+      }),
+    });
+    if (!copie.ok) console.error("Copie Brevo refusée", copie.status, await copie.text());
+  } catch (erreur) {
+    console.error("Copie Brevo impossible", erreur);
+  }
+
   return new Response("OK", { status: 200 });
 };
 
@@ -136,6 +161,24 @@ async function listesSelonReponse(entetes, email, oui, non) {
     console.error("Lecture du contact impossible", erreur);
   }
   return { ajouter: [LISTE_LIVE], retirer: [] };
+}
+
+function copieHtml({ prenom, email, experience, question, consentement }) {
+  const ligne = (titre, valeur) => (valeur ? `<p><b>${titre} :</b> ${echapper(valeur)}</p>` : "");
+  const posee = question
+    ? `<p><b>Sa question :</b></p><p style="margin:0 0 16px;padding:12px 16px;border-left:3px solid #C49A1A;background:#FAF9F5;">${echapper(question).replace(/\r?\n/g, "<br>")}</p>`
+    : "<p><b>Sa question :</b> aucune question posée.</p>";
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nouvelle inscription au live</title></head>
+<body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1D2433;">
+<p>Une personne vient de s'inscrire au live. Elle a reçu la confirmation par mail.</p>
+${posee}
+${ligne("Prénom", prenom)}${ligne("Adresse", email)}${ligne("Expérience", experience)}${ligne("Newsletter", consentement)}
+<p>Répondre à ce mail lui écrit directement.</p>
+</body></html>`;
+}
+
+function echapper(texte) {
+  return String(texte).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 function signatureValide(corps, signature, secret) {
