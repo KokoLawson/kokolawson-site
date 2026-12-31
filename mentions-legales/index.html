@@ -74,6 +74,8 @@
     <p>Ce site utilise <b>Google Analytics</b> pour mesurer l'audience et comprendre comment le site est utilisé (pages consultées, provenance du trafic, temps passé). Cet outil dépose des cookies de mesure d'audience qui <b>nécessitent ton consentement préalable</b> : il ne se charge que si tu cliques sur « Accepter » dans le bandeau affiché en bas de page. Si tu refuses ou ne fais aucun choix, aucun cookie de ce type n'est déposé.</p>
     <p>Des services tiers peuvent par ailleurs déposer des cookies lorsque tu interagis avec eux : le formulaire d'inscription Brevo (cookie technique nécessaire au fonctionnement du formulaire), la réservation Google Calendar et les liens vers YouTube et LinkedIn (cookies déposés par ces plateformes sur leurs propres domaines, selon leurs politiques respectives).</p>
     <p>Les cookies strictement nécessaires au fonctionnement du site ne requièrent pas de consentement (art. 82 de la loi Informatique et Libertés).</p>
+    <p><b>Des compteurs anonymes, sans cookie.</b> Pour repérer ce qui se lit bien et ce qui bloque, le site compte aussi, jour par jour, les pages vues, les blocs lus, les boutons cliqués, les étapes atteintes dans les formulaires, le type d'appareil (mobile ou ordinateur) et le site d'où vient la visite. Aucun cookie, aucun identifiant, aucune adresse IP n'est conservé, et rien de ce que tu écris n'est lu : ces chiffres ne permettent pas de te reconnaître. Ils restent sur l'hébergement du site, ne servent qu'à moi et sont effacés après 25 mois. Si tu as cliqué sur « Accepter », le canal d'arrivée (newsletter, réseau, publicité) est compté aussi.</p>
+    <p>Tu peux t'y opposer à tout moment : <button type="button" class="btn small ghost" id="opposition">Ne plus compter mes visites</button></p>
   </div></section>
 
   <section id="gerer-cookies" class="alt"><div class="wrap" style="max-width:820px">
@@ -81,7 +83,7 @@
     <h2 style="font-size:26px">Tes préférences</h2>
     <p>Lors de ta première visite, un bandeau t'a proposé d'<b>accepter</b> ou de <b>refuser</b> les cookies de mesure d'audience (Google Analytics). Ton choix est mémorisé sur ce navigateur pour tes visites suivantes.</p>
     <p>Pour modifier ton choix à tout moment, tu peux effacer les données de navigation de ce site dans ton navigateur (cela réaffichera le bandeau à ta prochaine visite), ou configurer directement ton navigateur pour bloquer les cookies : <a href="https://support.google.com/chrome/answer/95647" style="color:var(--teal)">Chrome</a> · <a href="https://support.mozilla.org/fr/kb/protection-renforcee-contre-pistage-firefox" style="color:var(--teal)">Firefox</a> · <a href="https://support.apple.com/fr-fr/guide/safari/sfri11471/mac" style="color:var(--teal)">Safari</a> · <a href="https://support.microsoft.com/fr-fr/microsoft-edge" style="color:var(--teal)">Edge</a>.</p>
-    <p style="font-size:14px;color:var(--muted)">Dernière mise à jour : août 2026.</p>
+    <p style="font-size:14px;color:var(--muted)">Dernière mise à jour : décembre 2026.</p>
   </div></section>
 
 <footer class="site">
@@ -99,6 +101,19 @@
   </div>
 </footer>
 
+<script>
+// Opposition aux compteurs anonymes : seul ce choix est retenu sur l'appareil, voir /mesure.js.
+(function () {
+  var b = document.getElementById('opposition');
+  function refuse() { try { return localStorage.getItem('mesure_refusee'); } catch (e) { return null; } }
+  function affiche() { b.textContent = refuse() ? 'Tes visites ne sont plus comptées · les compter à nouveau' : 'Ne plus compter mes visites'; }
+  b.addEventListener('click', function () {
+    try { if (refuse()) localStorage.removeItem('mesure_refusee'); else localStorage.setItem('mesure_refusee', '1'); } catch (e) {}
+    affiche();
+  });
+  affiche();
+})();
+</script>
 <script src="/cookie-consent.js"></script>
 
 </body>

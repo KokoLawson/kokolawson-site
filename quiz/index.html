@@ -92,7 +92,7 @@
   </div>
 </section>
 
-<section><div class="wrap">
+<section data-bloc="Les 12 questions"><div class="wrap">
     <div class="quiz">
       <label><input type="checkbox" class="q"> En réunion, je prépare deux fois plus que les autres, et j'interviens deux fois moins.</label>
       <label><input type="checkbox" class="q"> Il m'est arrivé de voir mon idée reformulée par quelqu'un d'autre… et applaudie.</label>
@@ -219,7 +219,20 @@ function cochees(){
   return res;
 }
 
+// Page de suivi : étape atteinte seulement, jamais les cases cochées.
+var ETAPES = [].map.call(document.querySelectorAll('.q'), function(c, i){ return 'Question ' + (i + 1) + ' : ' + c.parentNode.textContent.trim(); })
+  .concat('Demande son profil', 'Envoie son adresse mail', 'Reçoit son analyse');
+function suit(n){ (window.mesureFile = window.mesureFile || []).push(['Quiz', ETAPES, n]); }
+if (window.IntersectionObserver) {
+  var regard = new IntersectionObserver(function(vus){
+    vus.forEach(function(v){ if (v.isIntersecting) { regard.unobserve(v.target); suit(questions.indexOf(v.target) + 1); } });
+  }, { rootMargin: '0px 0px -15% 0px' });
+  var questions = [].map.call(document.querySelectorAll('.q'), function(c){ return c.parentNode; });
+  questions.forEach(function(q){ regard.observe(q); });
+}
+
 function score(){
+  suit(13);
   var n = cochees().length;
   var p = PROFILS.find(function(x){ return n <= x.max; });
   var r = document.getElementById('quizresult');
@@ -258,6 +271,7 @@ function envoyer(e){
     f.email.focus();
     return;
   }
+  suit(14);
   erreur.hidden = true;
   bouton.disabled = true;
   bouton.textContent = 'Envoi en cours…';
@@ -281,6 +295,8 @@ function envoyer(e){
   .then(function(a){
     if (!a.profil) throw new Error('vide');
     afficher(a, email);
+    suit(15);
+    mesureFile.push(['objectif', 'Quiz']);
     if (window.gtag) gtag('event', 'quiz_email', { profil: a.profil.nom, envoye: a.envoye });
   })
   .catch(function(err){

@@ -25,7 +25,10 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
 RewriteRule ^ https://kokolawson.com%{REQUEST_URI} [R=301,L]
 
 # Fonctions : mêmes adresses que sur Netlify, donc rien à changer dans Tally ni dans les pages.
-RewriteRule ^api/(canal-arrivee|inscription-cercle|inscription-live|resultat-drivers|resultat-quiz)/?$ api/$1.php [L]
+RewriteRule ^api/(mesure|canal-arrivee|inscription-cercle|inscription-live|resultat-drivers|resultat-quiz)/?$ api/$1.php [L]
+
+# Page de suivi de Koko, privée : voir api/suivi.php.
+RewriteRule ^suivi/?$ api/suivi.php [L]
 
 # Liens courts YouTube. 302 (temporaire) pour pouvoir changer la destination.
 RewriteRule ^yt-test/?$ /drivers/?utm_source=youtube&utm_campaign=drivers-chaine [R=302,L]

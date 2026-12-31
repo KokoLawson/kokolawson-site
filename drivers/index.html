@@ -122,7 +122,7 @@
   </div>
 </section>
 
-<section><div class="wrap">
+<section data-bloc="Les 12 cartes"><div class="wrap">
   <div class="dt" id="dt">
     <div class="dt-prog" aria-live="polite"><span id="dt-compte">Carte 1 sur 12</span><div class="dt-barre" aria-hidden="true"><span id="dt-barre"></span></div></div>
     <div class="dt-carte" id="dt-carte">
@@ -191,7 +191,13 @@ function echappe(t){
 function deux(n){ return (n < 10 ? '0' : '') + n; }
 function niveau(n){ return n <= SEUIL_DISCRET ? 'discret' : n <= 8 ? 'présent' : 'très présent'; }
 
+// Page de suivi : étape atteinte seulement, jamais les réponses.
+var ETAPES = CARTES.map(function(c, i){ return 'Carte ' + (i + 1) + ' : ' + c[1]; })
+  .concat('Voit son résultat', 'Envoie son adresse mail', 'Reçoit son résultat');
+function suit(n){ (window.mesureFile = window.mesureFile || []).push(['Drivers', ETAPES, n]); }
+
 function afficheCarte(focus){
+  suit(carte + 1);
   document.getElementById('dt-num').textContent = deux(carte + 1) + ' / 12';
   document.getElementById('dt-texte').textContent = CARTES[carte][1];
   document.getElementById('dt-compte').textContent = 'Carte ' + (carte + 1) + ' sur 12';
@@ -264,6 +270,7 @@ function titre(r){
 }
 
 function termine(){
+  suit(13);
   var r = calcule();
   document.getElementById('dt-barre').style.width = '100%';
   document.getElementById('dt').hidden = true;
@@ -311,6 +318,7 @@ function envoyer(e){
     f.email.focus();
     return;
   }
+  suit(14);
   erreur.hidden = true;
   bouton.disabled = true;
   bouton.textContent = 'Envoi en cours…';
@@ -327,6 +335,8 @@ function envoyer(e){
   .then(function(a){
     if (!a.scores) throw new Error('vide');
     afficheEnvoi(a, email);
+    suit(15);
+    mesureFile.push(['objectif', 'Drivers']);
     if (window.gtag) gtag('event', 'drivers_email', { resultat: a.titre, envoye: a.envoye });
   })
   .catch(function(err){

@@ -16,22 +16,29 @@
     ['instagram', /instagram/], ['tiktok', /tiktok/], ['facebook', /facebook/], ['whatsapp', /whatsapp|^wa\.me$/],
     ['google', /(^|\.)google\.|googlequicksearchbox/], ['bing', /(^|\.)bing\.com$/], ['chatgpt', /(^|\.)(chatgpt|openai)\.com$/]];
 
+  var ALIAS = { fb: 'facebook', ig: 'instagram', yt: 'youtube' };
+
   function lireCanal() {
     var p = new URLSearchParams(location.search);
     var canal = p.get('utm_source') || p.get('via') || '';
     var campagne = [p.get('utm_campaign'), p.get('utm_content')].filter(Boolean).join(' / ') || p.get('viac') || '';
-    if (!canal && document.referrer) {
+    // Publicite payante : utm_medium=pub (ou cpc, ads, paid...) dans le lien de l'annonce, ou clic Google Ads.
+    if (/^(pub|cpc|ppc|ads?|paid.*)$/i.test(p.get('utm_medium') || '')) canal = 'pub ' + (ALIAS[canal.toLowerCase()] || canal);
+    else if (!canal && p.has('gclid')) canal = 'pub google';
+    var site = '', interne = p.has('via');
+    if (document.referrer) {
       var hote = document.referrer.replace(/^[a-z-]+:\/\//, '').split(/[\/:?]/)[0].toLowerCase();
       if (hote && hote.replace(/^www\./, '') !== location.hostname.replace(/^www\./, '')) {
-        canal = hote.replace(/^www\./, '');
-        for (var i = 0; i < SITES.length; i++) if (SITES[i][1].test(hote)) { canal = SITES[i][0]; break; }
+        site = hote.replace(/^www\./, '');
+        for (var i = 0; i < SITES.length; i++) if (SITES[i][1].test(hote)) { site = SITES[i][0]; break; }
       }
     }
+    canal = canal || site;
     if (p.has('via') || p.has('viac')) {
       p.delete('via'); p.delete('viac');
       history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
     }
-    return { canal: canal, campagne: campagne };
+    return { canal: canal, campagne: campagne, site: site, interne: interne };
   }
 
   function transmettreCanal(e) {
@@ -43,7 +50,7 @@
     a.href = u.href;
   }
 
-  window.canalArrivee = { canal: '', campagne: '' };
+  window.canalArrivee = { canal: '', campagne: '', site: '', interne: false };
   try {
     window.canalArrivee = lireCanal();
     document.addEventListener('click', transmettreCanal, true);
@@ -57,7 +64,7 @@
     div.style.cssText = 'display:none; position:fixed; bottom:0; left:0; right:0; z-index:9999; background:#002060; border-top:2px solid #c6a016; padding:20px 5%; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;';
     div.innerHTML =
       '<p style="font-size:14px; color:rgba(255,255,255,0.85); line-height:1.6; margin:0; max-width:700px; font-family:\'Hanken Grotesk\',system-ui,sans-serif;">' +
-        'Ce site utilise Google Analytics pour mesurer l\'audience et améliorer le contenu. Tes données sont anonymisées. ' +
+        'Avec ton accord, ce site utilise Google Analytics et compte les canaux d\'arrivée (newsletter, réseau, publicité). Dans tous les cas, il tient des compteurs anonymes, sans cookie. ' +
         '<a href="/mentions-legales/#cookies" style="color:#c6a016; text-decoration:underline;">En savoir plus</a>' +
       '</p>' +
       '<div style="display:flex; gap:12px; flex-shrink:0;">' +
@@ -140,6 +147,7 @@
             body: JSON.stringify({ email: adresse, canal: window.canalArrivee.canal, campagne: window.canalArrivee.campagne })
           }).catch(function () {});
         }
+        document.dispatchEvent(new Event('inscription-brevo'));
         if (window.gtag) {
           gtag('event', 'inscription_newsletter', { page: location.pathname });
         }
@@ -147,9 +155,18 @@
     }
   }
 
+  // Page de suivi de Koko (/suivi/) : compteurs anonymes, voir l'en-tete de mesure.js.
+  function chargerMesure() {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = '/mesure.js';
+    document.head.appendChild(s);
+  }
+
   function init() {
     injecterBandeau();
     poserEvenements();
+    chargerMesure();
     var consent = localStorage.getItem('cookie_consent');
     if (consent === 'accepted') {
       chargerGA();
