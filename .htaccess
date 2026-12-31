@@ -37,6 +37,7 @@ RewriteRule ^yt-live/?$ /live/?utm_source=youtube&utm_campaign=live-chaine [R=30
 RewriteRule ^yt-seance/?$ /seance-decouverte/?utm_source=youtube&utm_campaign=seance-chaine [R=302,L]
 RewriteRule ^yt-newsletter/?$ /newsletter/?utm_source=youtube&utm_campaign=newsletter-chaine [R=302,L]
 RewriteRule ^yt-temoignages/?$ /temoignages/?utm_source=youtube&utm_campaign=temoignages-chaine [R=302,L]
+RewriteRule ^yt-whatsapp/?$ https://tally.so/r/lbplNV?utm_source=youtube&utm_campaign=cercle-chaine [R=302,L]
 
 # /merci fonctionne sans « .html », comme sur Netlify.
 RewriteRule ^merci/?$ merci.html [L]
