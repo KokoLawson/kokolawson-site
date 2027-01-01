@@ -3,6 +3,7 @@
 
 declare(strict_types=1);
 require __DIR__ . '/_suivi.php';
+require __DIR__ . '/_limites.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
@@ -23,9 +24,9 @@ if (methode() === 'POST') {
     exigeOrigine();
     $action = chaine($_POST['action'] ?? '');
     if ($action === 'lien') {
-        $code = creeLien();
+        $code = plafondAtteint(['suivi' => [adresseIp(), 10]]) === '' ? creeLien() : '';
         if ($code === '') {
-            affiche('entree', ['message' => 'Plusieurs liens ont déjà été demandés. Réessaie dans une heure.']);
+            affiche('entree', ['message' => 'Plusieurs liens ont déjà été demandés. Réessaie un peu plus tard.']);
         }
         $rep = brevo('POST', '/smtp/email', [
             'sender' => EXPEDITEUR,

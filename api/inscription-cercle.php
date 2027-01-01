@@ -13,7 +13,7 @@ const MODELE_CERCLE = 33; // « Le Cercle - lien WhatsApp après inscription »
 
 $champs = champsTally();
 $email = emailTally($champs);
-$prenom = valeurTexte(champParLibelle($champs, '/pr[ée]nom/iu'));
+$prenom = prenomPropre(valeurTexte(champParLibelle($champs, '/pr[ée]nom/iu')));
 $motif = implode(', ', choixRetenus(champParLibelle($champs, '/am[eè]ne/iu')));
 $precision = valeurTexte(champ($champs, fn ($c) => ($c['type'] ?? '') === 'INPUT_TEXT' && empty($c['label'])));
 

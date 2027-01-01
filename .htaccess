@@ -16,8 +16,9 @@ RewriteRule ^(netlify|outils-ovh|\.git|\.claude)(/|$) - [R=404,L]
 RewriteRule ^(_redirects|\.gitignore|\.ovhconfig)$ - [R=404,L]
 RewriteRule ^api/_ - [R=404,L]
 
-# Une seule adresse : https://kokolawson.com (l'adresse provisoire d'OVH n'est pas concernée).
-RewriteCond %{HTTP_HOST} ^www\.kokolawson\.com$ [NC]
+# Une seule adresse : https://kokolawson.com, y compris depuis l'adresse technique d'OVH.
+RewriteCond %{HTTP_HOST} ^www\.kokolawson\.com$ [NC,OR]
+RewriteCond %{HTTP_HOST} \.hosting\.ovh\.net$ [NC]
 RewriteRule ^ https://kokolawson.com%{REQUEST_URI} [R=301,L]
 RewriteCond %{HTTP_HOST} ^kokolawson\.com$ [NC]
 RewriteCond %{SERVER_PORT} ^80$
@@ -44,6 +45,15 @@ RewriteRule ^merci/?$ merci.html [L]
 
 <IfModule mod_headers.c>
   Header set Strict-Transport-Security "max-age=31536000"
+  # Protections du navigateur : le site ne s'affiche pas dans la page d'un autre, les formulaires
+  # n'écrivent qu'à Brevo ou au site, et l'adresse complète des pages n'est pas transmise ailleurs.
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "DENY"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header set Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://*.sibforms.com"
+  Header unset X-Powered-By
+  Header always unset X-Powered-By
   # Pages, styles et scripts revérifiés à chaque visite : une mise à jour se voit tout de suite.
   <FilesMatch "\.(html|css|js)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"

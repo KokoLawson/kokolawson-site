@@ -10,19 +10,12 @@
 //
 // Textes des profils et des situations : _donnees/quiz.json. Les seuils et les noms de profils
 // sont repris dans /quiz/index.html : les garder identiques.
-// Contrôle sans envoi : GET /api/resultat-quiz indique si la clé est présente et acceptée par Brevo.
 
 declare(strict_types=1);
 require __DIR__ . '/_commun.php';
+require __DIR__ . '/_limites.php';
 
 $cle = reglage('BREVO_API_KEY');
-if (methode() === 'GET') {
-    if ($cle === '') {
-        repondJson(['cle' => false], 200);
-    }
-    $compte = brevo('GET', '/account');
-    repondJson(['cle' => true, 'brevo' => $compte['statut'], 'detail' => $compte['ok'] ? '' : mb_substr($compte['texte'], 0, 300)], 200);
-}
 if (methode() !== 'POST') {
     repondJson(['erreur' => 'Méthode non autorisée'], 405);
 }
@@ -53,6 +46,9 @@ if (tropRapide($donnees)) {
 if ($cle === '') {
     error_log('Configuration incomplète : BREVO_API_KEY absent');
     repondJson(['envoye' => false, 'raison' => 'cle'] + $analyse, 200);
+}
+if (!envoiPermis($email)) {
+    repondJson(['envoye' => false, 'raison' => 'limite'] + $analyse, 200);
 }
 
 // Situations : numéros des cases cochées, de 1 à 12 dans l'ordre de la page. Un nouveau quiz écrase le précédent.

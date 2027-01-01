@@ -84,6 +84,10 @@ function effaceAnciens(): void
             unlink($f);
         }
     }
+    // Empreintes des plafonds d'envoi (_limites.php) : jamais gardées au-delà du jour même.
+    if ((lisFichier(dossierSuivi() . '/limites.json')['jour'] ?? jourParis()) !== jourParis()) {
+        @unlink(dossierSuivi() . '/limites.json');
+    }
 }
 
 // ---- Accès : un lien à usage unique envoyé à contact@kokolawson.com, puis un cookie ----

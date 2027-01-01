@@ -70,7 +70,8 @@ function exigeOrigine(): void
 
 function lisJson(): array
 {
-    $donnees = json_decode((string) file_get_contents('php://input'), true);
+    $corps = (string) file_get_contents('php://input', false, null, 0, 20001);
+    $donnees = strlen($corps) > 20000 ? null : json_decode($corps, true);
     if (!is_array($donnees)) {
         repondJson(['erreur' => 'Contenu illisible'], 400);
     }
@@ -92,9 +93,11 @@ function emailValide(string $email): bool
     return preg_match('/^[^\s@]+@[^\s@]+\.[^\s@]+$/uD', $email) === 1;
 }
 
+// Lettres, espaces, apostrophes et traits d'union seulement : ni adresse de site ni message
+// glissé dans un mail signé Koko.
 function prenomPropre(mixed $valeur): string
 {
-    return mb_substr(rogne((string) preg_replace('/[\x00-\x1f<>]/', '', chaine($valeur))), 0, 60);
+    return mb_substr(rogne((string) preg_replace('/[^\p{L}\p{M} \'’-]+/u', ' ', chaine($valeur))), 0, 40);
 }
 
 function echappe(string|int $texte): string

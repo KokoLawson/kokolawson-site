@@ -24,7 +24,7 @@ const JOURS_AVANT_LIVE = 21;
 
 $champs = champsTally();
 $email = emailTally($champs);
-$prenom = valeurTexte(champParLibelle($champs, '/pr[ée]nom/iu'));
+$prenom = prenomPropre(valeurTexte(champParLibelle($champs, '/pr[ée]nom/iu')));
 $consentement = choixRetenus(champParLibelle($champs, '/consentement/i'));
 $oui = (bool) preg_grep('/^oui/i', $consentement);
 $non = !$oui && (bool) preg_grep('/^non/i', $consentement);

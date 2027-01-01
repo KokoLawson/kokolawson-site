@@ -13,6 +13,7 @@
 
 declare(strict_types=1);
 require __DIR__ . '/_commun.php';
+require __DIR__ . '/_limites.php';
 
 const REPONSES = ['Jamais', 'Parfois', 'Souvent', 'Presque toujours'];
 const ORDRE = ['parfait', 'plaisir', 'fort'];
@@ -41,6 +42,9 @@ if (tropRapide($donnees)) {
 if (reglage('BREVO_API_KEY') === '') {
     error_log('Configuration incomplète : BREVO_API_KEY absent');
     repondJson(['envoye' => false, 'raison' => 'cle'] + $resultat, 200);
+}
+if (!envoiPermis($email)) {
+    repondJson(['envoye' => false, 'raison' => 'limite'] + $resultat, 200);
 }
 
 // Un nouveau test écrase le précédent.
