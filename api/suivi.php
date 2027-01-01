@@ -24,7 +24,7 @@ if (methode() === 'POST') {
     exigeOrigine();
     $action = chaine($_POST['action'] ?? '');
     if ($action === 'lien') {
-        $code = plafondAtteint(['suivi' => [adresseIp(), 10]]) === '' ? creeLien() : '';
+        $code = plafondAtteint(plafondIp('suivi', 10)) === '' ? creeLien() : '';
         if ($code === '') {
             affiche('entree', ['message' => 'Plusieurs liens ont déjà été demandés. Réessaie un peu plus tard.']);
         }

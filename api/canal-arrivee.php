@@ -17,7 +17,7 @@ $donnees = lisJson();
 $email = mb_strtolower(rogne(chaine($donnees['email'] ?? '')));
 if (reglage('BREVO_API_KEY') === '') {
     error_log('Configuration incomplète : BREVO_API_KEY absent');
-} elseif (mb_strlen($email) <= 200 && emailValide($email) && plafondAtteint(['canal' => [adresseIp(), PAR_IP]]) === '') {
+} elseif (mb_strlen($email) <= 200 && emailValide($email) && plafondAtteint(plafondIp('canal', PAR_IP)) === '') {
     // Brevo peut mettre un instant à créer le contact.
     foreach ([0, 1500, 3000] as $attente) {
         usleep($attente * 1000);

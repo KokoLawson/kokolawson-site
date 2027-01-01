@@ -41,15 +41,18 @@ function plafondAtteint(array $plafonds): string
     }
 }
 
-function adresseIp(): string
+// Plafond par connexion. Une adresse interne serait celle d'un relais d'OVH, commune à tous
+// les visiteurs : dans ce cas on ne compte pas, les autres plafonds suffisent.
+function plafondIp(string $nom, int $max): array
 {
-    return $_SERVER['REMOTE_ADDR'] ?? '';
+    $ip = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+    return $ip ? [$nom => [$ip, $max]] : [];
 }
 
 // Pour le quiz et les drivers. Quand le plafond du jour est atteint, Koko reçoit un seul mail.
 function envoiPermis(string $email): bool
 {
-    $atteint = plafondAtteint(['jour' => ['envois', PAR_JOUR], 'ip' => [adresseIp(), PAR_IP], 'adresse' => [$email, PAR_ADRESSE]]);
+    $atteint = plafondAtteint(['jour' => ['envois', PAR_JOUR], 'adresse' => [$email, PAR_ADRESSE]] + plafondIp('ip', PAR_IP));
     if ($atteint === 'jour' && plafondAtteint(['alerte' => ['jour', 1]]) === '') {
         signale('Alerte refusée', brevo('POST', '/smtp/email', [
             'sender' => EXPEDITEUR,
